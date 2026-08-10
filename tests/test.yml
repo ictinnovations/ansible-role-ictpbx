@@ -1,0 +1,13 @@
+---
+# Syntax-check target. It is not a working install; the passwords are dummies
+# and the play never runs against a real host in CI.
+- name: Install ICTPBX Community Edition
+  hosts: all
+  become: true
+  roles:
+    - role: ansible-role-ictpbx
+      vars:
+        ictpbx_mariadb_root_password: changeme
+        ictpbx_mariadb_ictfax_password: changeme
+        ictpbx_pg_fusionpbx_password: changeme
+        ictpbx_admin_password: changeme

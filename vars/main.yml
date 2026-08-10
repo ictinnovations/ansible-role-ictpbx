@@ -1,0 +1,34 @@
+---
+ictpbx_repo_url: https://github.com/ictinnovations/ictpbx-community-edition-gui.git
+ictpbx_install_marker: "{{ ictpbx_backend_dir }}/.ansible-role-ictpbx-installed"
+ictpbx_backend_installer: "{{ ictpbx_frontend_dir }}/ictcore-ce-install.sh"
+ictpbx_frontend_installer: "{{ ictpbx_frontend_dir }}/ictpbx-ce-install.sh"
+ictpbx_backend_log: /tmp/ictcore-ce-install.log
+ictpbx_frontend_log: /tmp/ictpbx-ce-install.log
+
+ictpbx_required_secrets:
+  ictpbx_mariadb_root_password: "{{ ictpbx_mariadb_root_password }}"
+  ictpbx_mariadb_ictfax_password: "{{ ictpbx_mariadb_ictfax_password }}"
+  ictpbx_pg_fusionpbx_password: "{{ ictpbx_pg_fusionpbx_password }}"
+  ictpbx_admin_password: "{{ ictpbx_admin_password }}"
+
+# Passed to both installers. INSTALLER_AUTO=1 turns off every prompt, which is
+# what makes the upstream scripts usable from Ansible at all.
+ictpbx_installer_env:
+  INSTALLER_AUTO: "1"
+  RELEASE_TAG: "{{ ictpbx_release_tag }}"
+  MARIADB_ROOT_PASS: "{{ ictpbx_mariadb_root_password }}"
+  MARIADB_ICTFAX_PASS: "{{ ictpbx_mariadb_ictfax_password }}"
+  PG_FUSIONPBX_PASS: "{{ ictpbx_pg_fusionpbx_password }}"
+  ICTCORE_ADMIN_PASS: "{{ ictpbx_admin_password }}"
+  PUBLIC_HOST: "{{ ictpbx_public_host }}"
+  DOMAIN: "{{ ictpbx_domain }}"
+  TLS_EMAIL: "{{ ictpbx_tls_email | default('', true) }}"
+  INSTALL_NODE18: "{{ '1' if ictpbx_install_node18 else '0' }}"
+  COMPANY_NAME: "{{ ictpbx_company_name }}"
+  SITE_TITLE: "{{ ictpbx_site_title }}"
+  SMTP_FROM: "{{ ictpbx_smtp_from }}"
+  SMTP_HOST: "{{ ictpbx_smtp_host }}"
+  SMTP_PORT: "{{ ictpbx_smtp_port }}"
+  SMTP_USER: "{{ ictpbx_smtp_user }}"
+  SMTP_PASS: "{{ ictpbx_smtp_password }}"

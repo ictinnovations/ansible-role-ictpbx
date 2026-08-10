@@ -1,0 +1,4 @@
+*.retry
+.cache/
+__pycache__/
+.venv/

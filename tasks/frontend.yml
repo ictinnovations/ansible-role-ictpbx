@@ -1,0 +1,31 @@
+---
+# The frontend installer sorts out Node, builds the Angular bundle, writes the
+# Apache vhost and, when ictpbx_domain is set, asks certbot for a certificate.
+- name: Run the ICTPBX frontend installer
+  ansible.builtin.command: "bash {{ ictpbx_frontend_installer }}"
+  environment: "{{ ictpbx_installer_env }}"
+  args:
+    chdir: "{{ ictpbx_frontend_dir }}"
+  async: "{{ ictpbx_frontend_timeout | int }}"
+  poll: 30
+  changed_when: true
+  register: ictpbx_frontend_run
+  no_log: true
+
+- name: Report where the frontend log landed
+  ansible.builtin.debug:
+    msg: "Frontend installer finished. Full log on the target: {{ ictpbx_frontend_log }}"
+
+- name: Check that Apache and FreeSWITCH came up
+  ansible.builtin.service_facts:
+
+- name: Fail when a required service is not running
+  ansible.builtin.assert:
+    that: >-
+      ansible_facts['services'][item + '.service']['state'] | default('') == 'running'
+    fail_msg: >-
+      {{ item }} is not running after the install. Check
+      `systemctl status {{ item }}` and {{ ictpbx_frontend_log }}.
+  loop:
+    - httpd
+    - freeswitch

@@ -1,0 +1,56 @@
+---
+# Release tag of ICTPBX Community Edition to install. Pin this in production.
+ictpbx_release_tag: v1.2.0
+
+# Required secrets. There are no defaults on purpose. The role fails before it
+# touches the server if any of these is empty. Keep them in Ansible Vault.
+ictpbx_mariadb_root_password: ""
+ictpbx_mariadb_ictfax_password: ""
+ictpbx_pg_fusionpbx_password: ""
+ictpbx_admin_password: ""
+
+# Hostname or IP that phones and browsers use to reach this server. Leave empty
+# and the installer picks the first non-loopback address, which is wrong behind
+# NAT, so set it on any cloud instance with a separate public address.
+ictpbx_public_host: ""
+
+# Set both to issue a Let's Encrypt certificate and serve the GUI over HTTPS.
+# Port 80 must already reach this host from the internet or certbot will fail.
+ictpbx_domain: ""
+ictpbx_tls_email: ""
+
+# The GUI is Angular 13, which builds on Node 14 to 18. When the server has
+# something newer, the installer replaces it with Node 18 LTS from nodesource.
+ictpbx_install_node18: true
+
+# Branding shown in the GUI and in outbound mail.
+ictpbx_company_name: ICTPBX
+ictpbx_site_title: ICTPBX
+
+# Optional outbound mail. SMTP is only configured when ictpbx_smtp_from is set.
+ictpbx_smtp_from: ""
+ictpbx_smtp_host: ""
+ictpbx_smtp_port: ""
+ictpbx_smtp_user: ""
+ictpbx_smtp_password: ""
+
+# Install paths. The upstream installers hardcode these, so change them only if
+# you are also patching the installers.
+ictpbx_backend_dir: /usr/ictcore
+ictpbx_frontend_dir: /usr/ictpbxx
+
+# Run the installers again even when this release is already recorded as
+# installed. Use this to re-apply configuration after editing variables.
+ictpbx_force_reinstall: false
+
+# Seconds allowed per installer. A cold run compiles nothing but does pull
+# FreeSWITCH and FusionPBX and build the Angular bundle, so give it room.
+ictpbx_backend_timeout: 5400
+ictpbx_frontend_timeout: 3600
+
+# Preflight thresholds. The Angular build alone asks for 3 GB of heap.
+ictpbx_min_memory_mb: 3800
+ictpbx_min_disk_gb: 20
+
+# Set to false to install without checking memory and disk.
+ictpbx_check_resources: true

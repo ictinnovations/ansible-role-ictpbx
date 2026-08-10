@@ -1,0 +1,42 @@
+---
+- name: Check the target and the supplied variables
+  ansible.builtin.import_tasks: preflight.yml
+  tags: [ictpbx, ictpbx_preflight]
+
+- name: Look for a recorded install of this release
+  ansible.builtin.stat:
+    path: "{{ ictpbx_install_marker }}"
+  register: ictpbx_marker
+  tags: [ictpbx]
+
+- name: Install ICTPBX Community Edition
+  when: ictpbx_force_reinstall | bool or not ictpbx_marker.stat.exists
+  tags: [ictpbx]
+  block:
+    - name: Fetch the release
+      ansible.builtin.include_tasks: repo.yml
+
+    - name: Install the backend
+      ansible.builtin.include_tasks: backend.yml
+
+    - name: Install the frontend
+      ansible.builtin.include_tasks: frontend.yml
+
+    - name: Record the installed release
+      ansible.builtin.copy:
+        dest: "{{ ictpbx_install_marker }}"
+        content: |
+          release={{ ictpbx_release_tag }}
+          installed_by=ansible-role-ictpbx
+          installed_at={{ ansible_date_time.iso8601 }}
+        owner: root
+        group: root
+        mode: "0640"
+
+- name: Skip because this release is already installed
+  ansible.builtin.debug:
+    msg: >-
+      {{ ictpbx_release_tag }} is already recorded in {{ ictpbx_install_marker }}.
+      Set ictpbx_force_reinstall to true to run the installers again.
+  when: not (ictpbx_force_reinstall | bool) and ictpbx_marker.stat.exists
+  tags: [ictpbx]

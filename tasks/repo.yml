@@ -1,0 +1,24 @@
+---
+- name: Install git
+  ansible.builtin.dnf:
+    name: git
+    state: present
+
+- name: Clone ICTPBX Community Edition at the pinned release
+  ansible.builtin.git:
+    repo: "{{ ictpbx_repo_url }}"
+    dest: "{{ ictpbx_frontend_dir }}"
+    version: "{{ ictpbx_release_tag }}"
+    depth: 1
+    force: "{{ ictpbx_force_reinstall | bool }}"
+  register: ictpbx_clone
+
+- name: Make the installers executable
+  ansible.builtin.file:
+    path: "{{ item }}"
+    mode: "0750"
+    owner: root
+    group: root
+  loop:
+    - "{{ ictpbx_backend_installer }}"
+    - "{{ ictpbx_frontend_installer }}"

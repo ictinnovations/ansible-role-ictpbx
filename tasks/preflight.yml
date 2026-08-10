@@ -1,0 +1,70 @@
+---
+- name: Fail on unsupported distributions
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['os_family'] == 'RedHat'
+      - ansible_facts['distribution_major_version'] in ['8', '9']
+    fail_msg: >-
+      ICTPBX Community Edition installs on Rocky Linux 8/9 and CentOS Stream 8/9.
+      This host reports {{ ansible_facts['distribution'] }}
+      {{ ansible_facts['distribution_version'] }}.
+    success_msg: >-
+      {{ ansible_facts['distribution'] }}
+      {{ ansible_facts['distribution_major_version'] }} is supported.
+
+- name: Fail on a non-x86_64 architecture
+  ansible.builtin.assert:
+    that: ansible_facts['architecture'] == 'x86_64'
+    fail_msg: >-
+      FreeSWITCH and FusionPBX are pulled as x86_64 packages. This host is
+      {{ ansible_facts['architecture'] }}.
+
+- name: Fail when a required password is empty
+  ansible.builtin.assert:
+    that: ictpbx_required_secrets[item] | length > 0
+    fail_msg: "{{ item }} must be set. Put it in Ansible Vault, not in the playbook."
+  loop: "{{ ictpbx_required_secrets.keys() | list }}"
+  no_log: true
+
+- name: Fail when a TLS certificate is requested without a contact address
+  ansible.builtin.assert:
+    that: ictpbx_tls_email | length > 0
+    fail_msg: >-
+      ictpbx_domain is set, so certbot will run. Let's Encrypt needs
+      ictpbx_tls_email as the registration address.
+  when: ictpbx_domain | length > 0
+
+- name: Check memory and disk
+  when: ictpbx_check_resources | bool
+  block:
+    - name: Fail when the server has too little memory
+      ansible.builtin.assert:
+        that: ansible_facts['memtotal_mb'] | int >= ictpbx_min_memory_mb | int
+        fail_msg: >-
+          The Angular build asks the Node heap for 3 GB, so this needs at least
+          {{ ictpbx_min_memory_mb }} MB of RAM. This host has
+          {{ ansible_facts['memtotal_mb'] }} MB. Add swap and set
+          ictpbx_check_resources to false to override.
+
+    - name: Read free space on the root filesystem
+      ansible.builtin.set_fact:
+        ictpbx_root_free_gb: >-
+          {{ (ansible_facts['mounts']
+              | selectattr('mount', 'equalto', '/')
+              | map(attribute='size_available')
+              | first | default(0) | int / 1073741824) | round(1) }}
+
+    - name: Fail when the root filesystem is nearly full
+      ansible.builtin.assert:
+        that: ictpbx_root_free_gb | float >= ictpbx_min_disk_gb | float
+        fail_msg: >-
+          Needs {{ ictpbx_min_disk_gb }} GB free on /, found
+          {{ ictpbx_root_free_gb }} GB.
+
+- name: Warn when SELinux is enforcing
+  ansible.builtin.debug:
+    msg: >-
+      SELinux is enforcing. The installer does not write policy for the Apache
+      to ICTCore proxy, so set it to permissive if the GUI returns 502.
+  when: ansible_facts['selinux']['status'] | default('disabled') == 'enabled'
+    and ansible_facts['selinux']['mode'] | default('') == 'enforcing'

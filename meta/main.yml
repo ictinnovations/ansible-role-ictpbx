@@ -1,0 +1,29 @@
+---
+galaxy_info:
+  role_name: ictpbx
+  namespace: ictinnovations
+  author: Tahir Almas
+  company: ICT Innovations
+  description: >-
+    Install ICTPBX Community Edition, an open source multi-tenant IP PBX built
+    on FreeSWITCH, FusionPBX and ICTCore, on Rocky Linux or CentOS Stream.
+  license: MIT
+  min_ansible_version: "2.14"
+  platforms:
+    - name: EL
+      versions:
+        - "8"
+        - "9"
+  galaxy_tags:
+    - pbx
+    - ippbx
+    - voip
+    - sip
+    - telephony
+    - freeswitch
+    - fusionpbx
+    - softswitch
+    - webrtc
+    - unifiedcommunications
+
+dependencies: []

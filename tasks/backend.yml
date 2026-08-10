@@ -1,0 +1,32 @@
+---
+# The backend installer brings up MariaDB, PostgreSQL 16, PHP 8.3, Apache,
+# memcached, FreeSWITCH and FusionPBX, then loads the ICTCore schema. It is the
+# long half of the run. It detects a finished install and exits without changes,
+# so re-running it is safe.
+- name: Run the ICTCore backend installer
+  ansible.builtin.command: "bash {{ ictpbx_backend_installer }}"
+  environment: "{{ ictpbx_installer_env }}"
+  args:
+    chdir: "{{ ictpbx_frontend_dir }}"
+  async: "{{ ictpbx_backend_timeout | int }}"
+  poll: 30
+  changed_when: true
+  register: ictpbx_backend_run
+  no_log: true
+
+- name: Report where the backend log landed
+  ansible.builtin.debug:
+    msg: "Backend installer finished. Full log on the target: {{ ictpbx_backend_log }}"
+
+- name: Confirm the backend wrote its configuration
+  ansible.builtin.stat:
+    path: "{{ ictpbx_backend_dir }}/etc/ictcore.conf"
+  register: ictpbx_conf
+
+- name: Fail when ictcore.conf is missing after the installer ran
+  ansible.builtin.assert:
+    that: ictpbx_conf.stat.exists
+    fail_msg: >-
+      The backend installer exited without writing
+      {{ ictpbx_backend_dir }}/etc/ictcore.conf. Read {{ ictpbx_backend_log }}
+      on the target to see which step failed.
