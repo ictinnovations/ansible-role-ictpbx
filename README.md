@@ -1,7 +1,7 @@
 # Ansible Role: ICTPBX Community Edition
 
 [![CI](https://github.com/ictinnovations/ansible-role-ictpbx/actions/workflows/ci.yml/badge.svg)](https://github.com/ictinnovations/ansible-role-ictpbx/actions/workflows/ci.yml)
-[![Ansible Galaxy](https://img.shields.io/badge/galaxy-ictinnovations.ictpbx-blue.svg)](https://galaxy.ansible.com/ui/standalone/roles/ictinnovations/ictpbx/)
+[![Ansible Galaxy](https://img.shields.io/badge/galaxy-tahiralmas.ictpbx-blue.svg)](https://galaxy.ansible.com/ui/standalone/roles/tahiralmas/ictpbx/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 Installs [ICTPBX Community Edition](https://github.com/ictinnovations/ictpbx-community-edition), an open source multi-tenant IP PBX, on a fresh Rocky Linux or CentOS Stream server.
@@ -37,15 +37,15 @@ Give it 30 to 60 minutes on a first run, depending on how fast your mirror is.
 ## Installation
 
 ```bash
-ansible-galaxy role install ictinnovations.ictpbx
+ansible-galaxy role install tahiralmas.ictpbx
 ```
 
 Or pin it in `requirements.yml`:
 
 ```yaml
 roles:
-  - name: ictinnovations.ictpbx
-    version: v1.0.0
+  - name: tahiralmas.ictpbx
+    version: v1.0.1
 ```
 
 ## Usage
@@ -56,7 +56,7 @@ The smallest useful play. Keep the passwords in a vault, not in the file.
 - hosts: pbx
   become: true
   roles:
-    - role: ictinnovations.ictpbx
+    - role: tahiralmas.ictpbx
       vars:
         ictpbx_mariadb_root_password: "{{ vault_mariadb_root }}"
         ictpbx_mariadb_ictfax_password: "{{ vault_mariadb_ictfax }}"
@@ -70,7 +70,7 @@ With a domain name and HTTPS:
 - hosts: pbx
   become: true
   roles:
-    - role: ictinnovations.ictpbx
+    - role: tahiralmas.ictpbx
       vars:
         ictpbx_domain: pbx.example.com
         ictpbx_tls_email: admin@example.com

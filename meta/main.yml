@@ -1,7 +1,9 @@
 ---
 galaxy_info:
   role_name: ictpbx
-  namespace: ictinnovations
+  # Galaxy only creates a namespace for your GitHub login, so the role lives
+  # under tahiralmas even though the repo belongs to the ictinnovations org.
+  namespace: tahiralmas
   author: Tahir Almas
   company: ICT Innovations
   description: >-
