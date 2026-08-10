@@ -1,0 +1,43 @@
+---
+name: CI
+
+'on':
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 6 1 * *'
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    env:
+      # The role is checked out one level down, so its parent is the roles path
+      # and `ansible-role-ictpbx` resolves as a role name.
+      ANSIBLE_ROLES_PATH: ${{ github.workspace }}
+    steps:
+      - name: Check out the role
+        uses: actions/checkout@v4
+        with:
+          path: ansible-role-ictpbx
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install ansible-lint and yamllint
+        run: pip install ansible-core ansible-lint yamllint
+
+      - name: yamllint
+        run: yamllint .
+        working-directory: ansible-role-ictpbx
+
+      - name: ansible-lint
+        run: ansible-lint
+        working-directory: ansible-role-ictpbx
+
+      - name: Syntax check the example play
+        run: ansible-playbook tests/test.yml -i localhost, --syntax-check
+        working-directory: ansible-role-ictpbx
