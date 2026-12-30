@@ -4,6 +4,8 @@
 [![Ansible Galaxy](https://img.shields.io/badge/galaxy-tahiralmas.ictpbx-blue.svg)](https://galaxy.ansible.com/ui/standalone/roles/tahiralmas/ictpbx/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
+**Developed by [ICT Innovations](https://ictinnovations.com/?utm_source=github&utm_medium=referral&utm_campaign=oss&utm_content=ansible-role-ictpbx)** · [All our open source projects](https://ictinnovations.com/projects/?utm_source=github&utm_medium=referral&utm_campaign=oss&utm_content=ansible-role-ictpbx)
+
 Installs [ICTPBX Community Edition](https://github.com/ictinnovations/ictpbx-community-edition), an open source multi-tenant IP PBX, on a fresh Rocky Linux or CentOS Stream server.
 
 One play gives you a working softswitch: FreeSWITCH for media and signalling, FusionPBX for the switch configuration, ICTCore for the REST API, and an Angular web GUI in front of all of it. Optional Let's Encrypt certificate included.
